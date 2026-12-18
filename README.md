@@ -18,6 +18,6 @@ Then open [http://127.0.0.1:8766/chess.html](http://127.0.0.1:8766/chess.html).
 python -m unittest -v test_chess_server.py
 ```
 
-## Hosting note
+## Vercel
 
-The current backend uses Python's built-in HTTP server, a local SQLite database, and in-memory Wi-Fi rooms. It needs a Vercel-compatible API and shared persistent storage before the account, history, and online-room features can run reliably on Vercel.
+Vercel runs the FastAPI application in `main.py`. Connect the Prisma Postgres resource to the Vercel project so `DATABASE_URL` is available to the production and preview environments. The local `chess_server.py` remains a separate SQLite-based server for development.
