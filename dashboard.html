@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111512">
+  <meta name="author" content="Prakarsha Das Roy">
+  <title>Dashboard · The Quiet Square</title>
+  <style>
+    :root{color-scheme:dark;--page:#111512;--panel:#1b211b;--line:#303a30;--text:#f0eee4;--muted:#9da69a;--subtle:#778273;--accent:#c6dc91;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{min-width:320px;min-height:100vh;margin:0;color:var(--text);background:radial-gradient(ellipse at 50% 0,#293528 0,transparent 55%),var(--page);animation:pageIn .4s ease both}
+    @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    a{color:inherit}.topbar,.main,.footer{width:min(1120px,100%);margin:auto;padding:20px 28px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #ffffff0d}.brand{font:18px Georgia,serif;text-decoration:none}.brand b{color:var(--accent);font-weight:400}.nav{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11px}.nav a{text-decoration:none}.nav a:hover,.nav a[aria-current=page]{color:var(--accent)}.main{padding-top:46px;padding-bottom:58px}.eyebrow{color:var(--accent);font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}h1{margin:10px 0 7px;font:400 36px/1.1 Georgia,serif}.intro{margin:0;color:var(--muted);font-size:12px;line-height:1.6}.notice{margin:24px 0;padding:16px;border:1px solid var(--line);border-radius:11px;color:var(--muted);background:#1b211b;font-size:12px;line-height:1.6}.notice a{color:var(--accent)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0}.card,.panel{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#1d241e,var(--panel))}.card{padding:18px}.card small{color:var(--muted);font-size:10px}.card b{display:block;margin-top:8px;font:26px Georgia,serif;color:var(--accent)}.panel{padding:20px;margin-top:16px}.panel h2{margin:0 0 12px;font:400 21px Georgia,serif}.panel p{color:var(--muted);font-size:11px;line-height:1.65}.barrow{display:grid;grid-template-columns:56px 1fr 30px;align-items:center;gap:10px;margin:11px 0;color:var(--muted);font-size:10px}.bar{height:8px;overflow:hidden;border-radius:9px;background:#303a30}.bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}.recent{display:grid;gap:8px}.game{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #ffffff0c;color:var(--muted);font-size:10px}.game:last-child{border:0}.game strong{color:var(--text)}.footer{border-top:1px solid #ffffff0d;color:var(--subtle);font-size:9px;text-align:center}.hidden{display:none!important}@media(max-width:700px){.topbar,.main,.footer{padding-right:17px;padding-left:17px}.topbar{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}h1{font-size:30px}}@media(prefers-reduced-motion:reduce){body{animation:none}}
+  </style>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/chess.html">♞ The Quiet <b>Square</b></a><nav class="nav" aria-label="Main navigation"><a href="/chess.html">Play</a><a href="/dashboard.html" aria-current="page">Dashboard</a><a href="/history.html">History</a><a href="/login.html" id="accountLink">Sign in</a><a href="/faq.html">FAQs</a><a href="/security.html">Security</a></nav></header>
+  <main class="main">
+    <div class="eyebrow">YOUR PROGRESS</div><h1>Player dashboard.</h1><p class="intro">A calm overview of your saved games and computer-match patterns.</p>
+    <p class="notice" id="notice" role="status">Loading your account…</p>
+    <section id="dashboard" class="hidden" aria-label="Chess statistics">
+      <div class="cards"><article class="card"><small>Computer games</small><b id="total">0</b></article><article class="card"><small>Wins</small><b id="wins">0</b></article><article class="card"><small>Draws</small><b id="draws">0</b></article><article class="card"><small>Losses</small><b id="losses">0</b></article></div>
+      <section class="panel"><h2>Results at a glance</h2><div class="barrow"><span>Wins</span><div class="bar"><i id="winBar"></i></div><b id="winPct">0%</b></div><div class="barrow"><span>Draws</span><div class="bar"><i id="drawBar"></i></div><b id="drawPct">0%</b></div><div class="barrow"><span>Losses</span><div class="bar"><i id="lossBar"></i></div><b id="lossPct">0%</b></div></section>
+      <section class="panel"><h2>Pattern report</h2><div id="report" class="intro"></div></section>
+      <section class="panel"><h2>Recent games</h2><div id="recent" class="recent"></div></section>
+    </section>
+  </main>
+  <footer class="footer">© 2026 Prakarsha Das Roy. All rights reserved.</footer>
+  <script>
+    "use strict";
+    (async()=>{
+      const $=id=>document.getElementById(id), notice=$("notice");
+      try{
+        const account=await fetch("/api/auth/me").then(r=>r.json());
+        if(!account.authenticated){notice.innerHTML='Sign in to see dashboard data that follows your account across devices. <a href="/login.html">Sign in or create an account</a>.';return;}
+        $("accountLink").textContent=account.username;
+        const response=await fetch("/api/games"), data=await response.json();
+        if(!response.ok)throw new Error(data.error||"Could not load your games.");
+        const games=data.games, bot=games.filter(g=>g.mode==="bot"), wins=bot.filter(g=>g.result==="white").length, draws=bot.filter(g=>g.result==="draw").length, losses=bot.filter(g=>g.result==="black").length, total=bot.length;
+        $("total").textContent=total;$("wins").textContent=wins;$("draws").textContent=draws;$("losses").textContent=losses;
+        for(const [key,value] of [["win",wins],["draw",draws],["loss",losses]]){$(key+"Bar").style.width=(total?Math.round(value/total*100):0)+"%";$(key+"Pct").textContent=(total?Math.round(value/total*100):0)+"%";}
+        const report=$("report");
+        if(total<5){report.textContent=`Play ${5-total} more computer ${5-total===1?"game":"games"} to unlock your first pattern report. Reports use completed computer games only.`;}
+        else{
+          const recentBot=bot.slice(0,5), firstMoves={};
+          for(const game of recentBot){const first=game.moves&&game.moves[0]&&game.moves[0].white;if(first)firstMoves[first]=(firstMoves[first]||0)+1;}
+          const common=Object.entries(firstMoves).sort((a,b)=>b[1]-a[1])[0];
+          const average=Math.round(recentBot.reduce((sum,g)=>sum+(Number(g.moveCount)||0),0)/recentBot.length);
+          const earlyQueen=recentBot.filter(g=>(g.moves||[]).some(m=>m.number<=4&&/^Q/.test(m.white||""))).length;
+          const quickLosses=recentBot.filter(g=>g.result==="black"&&(Number(g.moveCount)||0)<=12).length;
+          const review=[];
+          if(earlyQueen)review.push(`an early queen move appeared in ${earlyQueen} game${earlyQueen===1?"":"s"}`);
+          if(quickLosses)review.push(`${quickLosses} loss${quickLosses===1?" ended":"es ended"} within 12 half-moves`);
+          report.textContent=`Your latest ${recentBot.length} computer games: ${Math.round(wins/total*100)}% wins, ${Math.round(draws/total*100)}% draws, ${Math.round(losses/total*100)}% losses across all ${total} games. The latest five averaged ${average} half-moves. ${common?`Your most frequent first move in those games was ${common[0]} (${common[1]} games). `:""}${review.length?`Review cues: ${review.join("; ")}. `:"No quick review cues were found. "}These cues are not confirmed mistakes or engine analysis; review the saved moves in History to judge the positions yourself.`;
+        }
+        const recent=$("recent");
+        for(const game of games.slice(0,5)){const row=document.createElement("div");row.className="game";const left=document.createElement("span");left.textContent=new Date(game.playedAt*1000).toLocaleString();const right=document.createElement("strong");right.textContent=`${game.mode==="bot"?"Computer":"Friend"} · ${game.result==="draw"?"Draw":game.result==="white"?"Win":"Loss"} · ${game.moveCount} moves`;row.append(left,right);recent.appendChild(row);}
+        if(!games.length){const empty=document.createElement("p");empty.textContent="No completed games saved yet. Start a game and sign in to keep its history.";recent.appendChild(empty);}
+        notice.classList.add("hidden");$("dashboard").classList.remove("hidden");
+      }catch(error){notice.textContent=error instanceof Error?error.message:"Could not load dashboard data.";}
+    })();
+  </script>
+</body>
+</html>

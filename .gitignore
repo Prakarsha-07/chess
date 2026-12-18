@@ -1,0 +1,13 @@
+.chess_data/
+.vercel/
+__pycache__/
+node_modules/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.py[cod]

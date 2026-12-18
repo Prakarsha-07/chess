@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111512">
+  <meta name="description" content="Clear, practical security notes for The Quiet Square chess website.">
+  <meta name="author" content="Prakarsha Das Roy">
+  <title>Security · The Quiet Square</title>
+  <style>
+    :root { color-scheme:dark;--page:#111512;--panel:#1b211b;--line:#303a30;--text:#f0eee4;--muted:#9da69a;--subtle:#778273;--accent:#c6dc91;--warning:#f2c38c;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; } body { min-width:320px;min-height:100vh;margin:0;color:var(--text);background:radial-gradient(ellipse at 68% 12%,#29352877,transparent 42%),var(--page); } a { color:inherit; }
+    a:focus-visible { outline:2px solid var(--accent);outline-offset:3px; }.wrap { width:min(940px,100%);margin:auto;padding:0 28px; }.topbar { height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0d; }
+    .brand { display:flex;align-items:center;gap:10px;text-decoration:none;font:18px Georgia,serif; }.brand-mark { width:35px;height:35px;display:grid;place-items:center;border:1px solid #c6dc9144;border-radius:11px;color:var(--accent);background:#c6dc9110;font-size:19px; }.brand em { color:var(--accent);font-style:normal; }
+    nav { display:flex;gap:20px;color:var(--muted);font-size:11px; } nav a { text-decoration:none; }nav a:hover,nav a[aria-current=page] { color:var(--accent); }
+    main { padding:55px 0 70px; }.eyebrow { color:var(--accent);font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase; }
+    h1 { margin:13px 0 10px;font:400 clamp(36px,6vw,54px)/1 Georgia,serif;letter-spacing:-.8px; }.lede { max-width:620px;margin:0 0 28px;color:var(--muted);font-size:12px;line-height:1.75; }
+    .notice { display:flex;gap:12px;padding:15px;margin-bottom:16px;border:1px solid #7d613d66;border-radius:10px;color:#e2cda9;background:#51391d22;font-size:10px;line-height:1.6; }.notice strong { display:block;margin-bottom:4px;color:var(--warning);font-size:11px; }.notice span { color:var(--warning);font-size:17px; }
+    .security-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }.security-card { padding:17px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(145deg,#1d241e,#171d17); }.security-card h2 { margin:0;color:#eaf0e3;font-size:12px; }.security-card p,.security-card li { color:var(--muted);font-size:10px;line-height:1.7; }.security-card p { margin:9px 0 0; }.security-card ul { padding-left:17px;margin:8px 0 0; }.security-card li+li { margin-top:4px; }
+    .security-card .tag { display:inline-block;padding:4px 7px;margin-bottom:10px;border:1px solid #485442;border-radius:5px;color:#bdd69c;font:8px ui-monospace,monospace;letter-spacing:.5px; }
+    .security-card.warning { border-color:#614a32;background:linear-gradient(145deg,#282219,#1c1c18); }.security-card.warning .tag { border-color:#725433;color:var(--warning); }
+    .callout { padding:15px 17px;margin-top:12px;border:1px solid #374636;border-radius:10px;color:var(--muted);background:#182018;font-size:10px;line-height:1.7; }.callout b { color:#e4ebdb; }
+    .callout a { color:var(--accent); }.footer { display:flex;justify-content:space-between;gap:15px;padding:16px 0;border-top:1px solid #ffffff0d;color:var(--subtle);font-size:9px; }.footer-links { display:flex;gap:15px; }.footer-links a { color:var(--muted);text-decoration:none; }
+    @media(max-width:600px) { .wrap { padding:0 17px; }.topbar { height:66px; }nav { gap:12px;font-size:10px; }main { padding:38px 0 48px; }.security-grid { grid-template-columns:1fr; }.footer { align-items:center;flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar"><a class="brand" href="/chess.html"><span class="brand-mark" aria-hidden="true">♞</span><span>The Quiet <em>Square</em></span></a><nav aria-label="Site pages"><a href="/chess.html">Play</a><a href="/dashboard.html">Dashboard</a><a href="/history.html">History</a><a href="/faq.html">FAQs</a><a href="/security.html" aria-current="page">Security</a><a href="/login.html">Account</a></nav></header>
+    <main>
+      <div class="eyebrow">CLEAR BY DESIGN</div><h1>Your security, explained.</h1><p class="lede">This is a small, single-computer chess demo. These notes describe what its account, browser storage, and same-Wi-Fi rooms do—and the limitations you should know.</p>
+      <div class="notice"><span aria-hidden="true">!</span><div><strong>Important: the local server uses HTTP</strong>When you share a local Wi-Fi room or sign in over an ordinary local-network connection, traffic is not encrypted in transit. Use this only on a trusted private network. Do not enter a password you use elsewhere, and do not expose this development server to the public internet.</div></div>
+      <section class="security-grid" aria-label="Security details">
+        <article class="security-card"><span class="tag">PASSWORDS</span><h2>Passwords aren't stored in plain text</h2><p>The local account server hashes passwords using PBKDF2-HMAC-SHA-256 with a random salt and 310,000 iterations. Password length is bounded, account names are validated, and sign-in attempts are rate-limited per client IP.</p></article>
+        <article class="security-card"><span class="tag">SESSIONS</span><h2>Session tokens stay in an HTTP-only cookie</h2><p>The browser cannot read the session cookie from JavaScript. The cookie uses SameSite=Strict; only a hash of the token is stored in SQLite. Sessions expire after 30 days. Sign out removes the server-side session.</p></article>
+        <article class="security-card"><span class="tag">GAME HISTORY</span><h2>Signed-in finished games are account-linked</h2><p>When signed in, finished games are stored in the local server's SQLite database and associated with your account. Guest computer-match totals stay in browser storage. The database is not encrypted at rest; protect the computer and its account.</p></article>
+        <article class="security-card"><span class="tag">WI-FI ROOMS</span><h2>Room codes are temporary, not encrypted</h2><p>Rooms use short-lived, random join codes and private tokens. They are held in server memory and expire after five hours. The server checks whose turn it is and validates square-coordinate shapes, but a room participant controls their browser.</p></article>
+        <article class="security-card"><span class="tag">GMAIL UNIQUENESS</span><h2>Duplicate Gmail aliases are blocked</h2><p>Registration requires a Gmail address. Dot and plus aliases are canonicalized and checked using a server-keyed digest; the raw email address is not stored. Inbox ownership is not verified, so only use an address you control. No real name or profile details are requested.</p></article>
+        <article class="security-card warning"><span class="tag">LIMITATION</span><h2>Sign-in does not secure Wi-Fi traffic</h2><p>Account sessions associate saved game records with a user. They do not encrypt room traffic or make the development server suitable for public hosting.</p></article>
+        <article class="security-card warning"><span class="tag">LIMITATION</span><h2>This is not a production hosting setup</h2><p>The Python server is a small development server, not a hardened public service. The network room validates turn order, but it does not independently enforce full chess legality. Do not port-forward it or expose it to untrusted networks.</p></article>
+      </section>
+      <div class="callout"><b>Safe use:</b> play locally, or use same-Wi-Fi rooms only with people you trust on a private home network. Choose a unique, non-reused password if you try the account form. See your <a href="/history.html">saved history</a> and <a href="/dashboard.html">dashboard</a>, visit the <a href="/faq.html">FAQs</a>, or return to the <a href="/chess.html">chessboard</a>.</div>
+    </main>
+    <footer class="footer"><span>© 2026 Prakarsha Das Roy. All rights reserved.</span><span class="footer-links"><a href="/faq.html">FAQs</a><a href="/login.html">Account</a><a href="/chess.html">Play</a></span></footer>
+  </div>
+</body>
+</html>
