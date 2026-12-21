@@ -215,7 +215,7 @@
     <div class="opening-subtitle">A little room for a good game</div>
     <button class="opening-enter" id="enterGame" type="button">Start playing <span>→</span></button>
   </div>
-  <div class="app">
+  <div class="app hidden" id="app">
     <header class="topbar">
       <a class="brand" href="#" aria-label="The Quiet Square home"><span class="brand-mark" aria-hidden="true">♞</span><span class="brand-name">The Quiet <span>Square</span></span></a>
       <nav class="site-nav" aria-label="Main navigation"><a href="/chess.html" aria-current="page">Play</a><a href="/dashboard.html">Dashboard</a><a href="/history.html">History</a><a href="/login.html" id="accountLink">Sign in</a><a href="/faq.html">FAQs</a><a href="/security.html">Security</a></nav>
@@ -231,7 +231,7 @@
       <aside class="sidebar" aria-label="Game controls and move history">
         <section class="side-card">
           <div class="status-card" aria-live="polite"><div class="status-kicker">The board is yours</div><div class="status-line"><span class="turn-indicator" id="turnIndicator"></span><span class="status-title" id="statusTitle">White to move</span></div><p class="status-description" id="statusDescription">Choose a piece to see its legal moves.</p></div>
-          <div class="controls"><button class="control-btn primary" id="startGame" type="button"><span class="control-icon" aria-hidden="true">▶</span> Start game</button><button class="control-btn" id="newGame" type="button"><span class="control-icon" aria-hidden="true">＋</span> New game</button><button class="control-btn" id="flipBoard" type="button"><span class="control-icon" aria-hidden="true">⇅</span> Flip board</button><button class="control-btn" id="soundToggle" type="button" aria-pressed="true">Sound: on</button><button class="control-btn danger" id="endGame" type="button" disabled><span class="control-icon" aria-hidden="true">■</span> End game</button></div>
+          <div class="controls"><button class="control-btn primary" id="startGame" type="button"><span class="control-icon" aria-hidden="true">▶</span> Start game</button><button class="control-btn" id="newGame" type="button"><span class="control-icon" aria-hidden="true">＋</span> New game</button><button class="control-btn" id="flipBoard" type="button"><span class="control-icon" aria-hidden="true">⇅</span> Flip board</button><button class="control-btn" id="soundToggle" type="button" aria-pressed="true">Sound: on</button><button class="control-btn danger hidden" id="endGame" type="button" disabled><span class="control-icon" aria-hidden="true">■</span> End game</button></div>
         </section>
         <section class="side-card settings-card">
           <div class="card-heading"><h2>Game settings</h2><span class="setting-chip">YOUR TABLE</span></div>
@@ -551,6 +551,7 @@
         if(introDismissed) return;
         introDismissed=true;
         $("opening").classList.add("dismissed");
+        $("app").classList.remove("hidden");
         clockStartedAt=Date.now();
         clockActive=false;
         updateClocks();
@@ -858,6 +859,7 @@
         $("botSetting").classList.toggle("hidden",mode!=="bot");
         $("wifiPanel").classList.toggle("hidden",mode!=="wifi");
         $("gameMode").value=mode;
+        $("endGame").classList.toggle("hidden",!gameStarted||gameOver);
         $("endGame").disabled=!gameStarted||gameOver||movePending;
         if(!gameStarted) {
           $("startGame").disabled=mode==="wifi"&&!room;
